@@ -46,13 +46,23 @@ fieldset.editor{border:0;margin:0;min-width:0;}
 .rich-text-editor:focus{outline:2px solid #9ecdbb;outline-offset:1px}
 .rich-text-editor:empty:before{content:attr(data-placeholder);color:#82908a;pointer-events:none}
 .rich-text-editor[aria-disabled=true]{background:#f4f6f5;cursor:default}
-.rich-text-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.rich-text-toolbar{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px}
 .rich-text-toolbar button{font-size:11px;padding:4px 8px;min-height:28px}
 .rich-text-toolbar input[type=color]{width:30px;height:28px;padding:2px;cursor:pointer}
 .rich-text-toolbar button[aria-pressed=true]{background:#e1eee6;border-color:#86b79e}
 .instruction-title-field .rich-text-editor{font-size:16px}
-[data-density="0"]{--comparison-photo-cap:58mm}[data-density="1"]{--comparison-photo-cap:52mm}[data-density="2"]{--comparison-photo-cap:46mm}[data-density="3"]{--comparison-photo-cap:40mm}
-.photo-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 @media print{.paper footer.standard-footer{display:flex!important;position:absolute;left:0;right:0;bottom:-10mm;min-height:0;margin:0;padding:0;gap:8mm;font-size:9pt}.standard-footer>span{min-width:0;overflow-wrap:anywhere}.standard-footer>strong{flex-shrink:0}}
 
 .comparison-gallery-row{display:flex;gap:3px;justify-content:center;align-items:flex-start;width:100%;min-width:0}
+
+.rich-text-field:focus-within .rich-text-toolbar{display:flex}
+.point-layout-settings{margin-top:20px;padding:14px;border:1px solid #dce6df;border-radius:7px;background:#f7faf8}
+.point-layout-settings h3{margin:0 0 12px}.point-layout-fields{display:grid;grid-template-columns:minmax(0,200px) minmax(0,270px);gap:14px}
+.point-comparison-preview{max-width:100%;margin-top:12px;padding:3px;border:1px solid #cbd9d0;background:white;box-sizing:content-box}
+.point-comparison-preview .comparison-gallery-item .picture img{width:100%;height:100%;max-height:none;object-fit:contain}
+.comparison-gallery{justify-content:center;flex-shrink:0}
+.compact-paper .comparison-cell{position:relative}
+.compact-paper .comparison-cell>.comparison-gallery{position:absolute;inset:var(--row-padding,3px);width:auto;height:auto!important}
+@media(max-width:700px){.point-layout-fields{grid-template-columns:1fr}.point-comparison-preview{box-sizing:border-box}}
+
+.comparison-gallery>.muted{margin:0;font-size:9px;line-height:1.3}
