@@ -4,7 +4,8 @@ import {annotationTypes} from './annotation-tools';
 import {defaultBottomBlocks,validateBottomBlocks,type BottomBlock} from './bottom-blocks';
 import {additionalHeaderKeys,standardFields,defaultStandardLabel} from './header';
 import { openDB } from 'idb';
-export type Mark = {
+import {validateTextFormats,rebaseFields,type FormattedFields} from './rich-text';
+export type Mark = FormattedFields & {
     text?: string;
     fontSize?: number;
     backgroundColor?: string;
@@ -34,7 +35,7 @@ export type Photo = {
     status: string;
     marks: Mark[];
 };
-export type Step = {
+export type Step = FormattedFields & {
     separatorBefore?: string;
     pointNumber?: string;
     id: string;
@@ -44,7 +45,7 @@ export type Step = {
     status: string;
     photos: Photo[];
 };
-export type Project = {
+export type Project = FormattedFields & {
     bottomRowCounts?:[number,number];
     paperSize?: 'A3'|'A4';
     pageBackground?:string;
@@ -102,6 +103,7 @@ export function parseProject(raw: string): Project { const p = JSON.parse(raw); 
  if(p.pointsPerPage!==undefined&&(!Number.isInteger(p.pointsPerPage)||p.pointsPerPage<1||p.pointsPerPage>7))throw Error('Počet bodov na strane musí byť 1 až 7.');
  for(const key of ['bottomPageOne','bottomPageTwo'])if(p[key]!==undefined&&(typeof p[key]!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(p[key])))throw Error('Neplatný spodný blok strany.');
  validateLayout(p);
+ validateTextFormats(p.textFormats,p,['title','product','process','revision','author','standardLabel','material','mold',...additionalHeaderKeys]);
  if(p.maxPages!==undefined&&(!Number.isInteger(p.maxPages)||p.maxPages<1||p.maxPages>200))throw Error('Počet strán musí byť 1 až 200.');
  for(const key of ['ct','ctHandling','finalCt'])if(p[key]!==undefined&&(!Number.isFinite(p[key])||p[key]<0))throw Error('Neplatný čas dokumentu.');
  if(p.title!==undefined&&typeof p.title!=='string')throw Error('Neplatný názov návodky.');
@@ -112,6 +114,7 @@ export function parseProject(raw: string): Project { const p = JSON.parse(raw); 
  if (p.companyLogo !== undefined && (typeof p.companyLogo !== 'string' || (p.companyLogo !== '' && !/^data:image\/(png|jpeg|webp);base64,/.test(p.companyLogo)))) throw Error('Neplatné logo spoločnosti.');
  if ((p.documentId !== undefined && !str(p.documentId)) || (p.parentRevisionId !== undefined && !str(p.parentRevisionId))) throw Error('Neplatná história revízií'); id(p.id); for (const s of p.steps) {
     id(s.id);
+    validateTextFormats(s.textFormats,s,['title','description','pointNumber','separatorBefore']);
     if (s.pointNumber !== undefined && typeof s.pointNumber !== 'string') throw Error('Neplatné číslo kontrolného bodu.');
     if(s.separatorBefore!==undefined&&(!str(s.separatorBefore)||s.separatorBefore.length>2000))throw Error('Neplatný deliaci riadok.');
     if (!str(s.title) || !str(s.description) || !Number.isFinite(s.time) || s.time < 0 || !['', 'OK', 'NOK'].includes(s.status) || !Array.isArray(s.photos))
@@ -126,6 +129,7 @@ export function parseProject(raw: string): Project { const p = JSON.parse(raw); 
             throw Error('Neplatná fotografia');
         for (const m of f.marks) {
             id(m.id);
+            validateTextFormats(m.textFormats,m,['text']);
             if((m.type==='text'&&typeof m.text!=='string')||(m.text!==undefined&&(typeof m.text!=='string'||m.text.length>10000))||(m.fontSize!==undefined&&(!Number.isFinite(m.fontSize)||m.fontSize<1||m.fontSize>10))||(m.backgroundColor!==undefined&&!/^#[0-9a-f]{6}$/i.test(m.backgroundColor))||(m.backgroundOpacity!==undefined&&(!Number.isFinite(m.backgroundOpacity)||m.backgroundOpacity<0||m.backgroundOpacity>1))||(m.showBorder!==undefined&&typeof m.showBorder!=='boolean')||(m.textBold!==undefined&&typeof m.textBold!=='boolean')||(m.textAlign!==undefined&&!['left','center','right'].includes(m.textAlign)))throw Error('Neplatné textové pole.');
             if(m.textColor!==undefined&&!/^#[0-9a-f]{6}$/i.test(m.textColor))throw Error('Neplatná farba textu značky.');
             if ((m.rotation!==undefined&&(!Number.isFinite(m.rotation)||m.rotation < -180||m.rotation>180))||(m.size!==undefined&&(!Number.isFinite(m.size)||m.size<2||m.size>30))||(m.strokeWidth!==undefined&&(!Number.isFinite(m.strokeWidth)||m.strokeWidth<.2||m.strokeWidth>3)))throw Error('Neplatná veľkosť alebo otočenie značky.');
@@ -163,10 +167,11 @@ export async function restoreLibrary(raw: string) {
 export function createRevision(source: Project, revision: string): Project {
     if (!revision.trim()) throw Error('Vyplňte označenie novej revízie.');
     const copy = structuredClone(source);
-    return { ...copy, id: uid(), documentId: source.documentId || source.id, parentRevisionId: source.id,
+    const next = { ...copy, id: uid(), documentId: source.documentId || source.id, parentRevisionId: source.id,
         locked: false, revision: revision.trim(), date: new Date().toLocaleDateString('en-CA'), updated: Date.now() };
+    rebaseFields(source,next);return next;
 }
 
 export function photoGroup(photo:Photo):'position'|'OK'|'NOK' { return photo.purpose==='position'?'position':photo.status==='NOK'?'NOK':photo.status==='OK'?'OK':'position'; }
 
-export function duplicateStep(step:Step):Step{const copy=structuredClone(step);copy.id=uid();delete copy.pointNumber;copy.photos=copy.photos.map(photo=>({...photo,id:uid(),marks:photo.marks.map(mark=>({...mark,id:uid()}))}));return copy}
+export function duplicateStep(step:Step):Step{const copy=structuredClone(step);copy.id=uid();delete copy.pointNumber;if(copy.textFormats)delete copy.textFormats.pointNumber;copy.photos=copy.photos.map(photo=>({...photo,id:uid(),marks:photo.marks.map(mark=>({...mark,id:uid()}))}));return copy}
