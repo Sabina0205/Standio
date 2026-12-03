@@ -44,6 +44,7 @@ export type Step = FormattedFields & {
     title: string;
     description: string;
     time: number;
+    timePhoto?: string;
     status: string;
     photos: Photo[];
 };
@@ -116,6 +117,7 @@ export function parseProject(raw: string): Project { const p = JSON.parse(raw); 
  if (p.companyLogo !== undefined && (typeof p.companyLogo !== 'string' || (p.companyLogo !== '' && !/^data:image\/(png|jpeg|webp);base64,/.test(p.companyLogo)))) throw Error('Neplatné logo spoločnosti.');
  if ((p.documentId !== undefined && !str(p.documentId)) || (p.parentRevisionId !== undefined && !str(p.parentRevisionId))) throw Error('Neplatná história revízií'); id(p.id); for (const s of p.steps) {
     id(s.id);
+    if(s.timePhoto!==undefined&&(typeof s.timePhoto!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(s.timePhoto)))throw Error('Neplatná fotografia pod časom kontrolného bodu.');
     if(s.rowHeight!==undefined&&(!Number.isFinite(s.rowHeight)||s.rowHeight<20||s.rowHeight>160))throw Error('Výška kontrolného bodu musí byť 20 až 160 mm.');
     if(s.photoColumns!==undefined&&(!Number.isInteger(s.photoColumns)||s.photoColumns<1||s.photoColumns>6))throw Error('Počet fotografií vedľa seba musí byť 1 až 6.');
     validateTextFormats(s.textFormats,s,['title','description','pointNumber','separatorBefore']);
