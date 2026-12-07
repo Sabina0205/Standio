@@ -68,3 +68,15 @@ fieldset.editor{border:0;margin:0;min-width:0;}
 .comparison-gallery>.muted{margin:0;font-size:9px;line-height:1.3}
 
 .control-point-time{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.control-point-time>label{width:100%}.control-point-time .button,.control-point-time>button{font-size:10px}.control-point-photo{display:block;width:auto;height:auto;max-width:40px;max-height:40px;object-fit:contain}.doc-step>.control-point-photo{margin:4px auto 0}
+
+.point-photo-previews{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.point-position-preview{max-width:100%;margin-top:12px;padding:3px;border:1px solid #cbd9d0;background:white;box-sizing:content-box}
+.position-gallery{display:block;position:relative;width:100%;min-width:0}
+.position-gallery-item{position:absolute}
+.position-gallery-item .picture{box-sizing:border-box;width:100%;height:100%;max-width:none;margin:0}
+.position-gallery-item .picture img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.compact-paper .position-cell{position:relative}
+.compact-paper .position-cell>.position-gallery{position:absolute;inset:var(--row-padding,3px);width:auto;height:auto!important}
+/* Keep the measured gallery width identical in preview, print emulation and PDF. */
+@media print{.compact-paper{width:277mm}.compact-paper.paper-a4{width:190mm}.position-gallery-item .picture,.position-gallery-item .cropped-picture{width:100%;height:100%;margin:0}.compact-paper .position-gallery-item .picture img{width:100%;height:100%;max-height:none;max-width:none}}
+@media(max-width:700px){.point-position-preview{box-sizing:border-box}}

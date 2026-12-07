@@ -180,4 +180,7 @@ export function createRevision(source: Project, revision: string): Project {
 
 export function photoGroup(photo:Photo):'position'|'OK'|'NOK' { return photo.purpose==='position'?'position':photo.status==='NOK'?'NOK':photo.status==='OK'?'OK':'position'; }
 
+/** Group for display only; preserve upload order within each category and in saved data. */
+export function groupComparisonPhotos(photos:Photo[]):Photo[]{return [...photos.filter(p=>photoGroup(p)==='OK'),...photos.filter(p=>photoGroup(p)==='NOK')]}
+
 export function duplicateStep(step:Step):Step{const copy=structuredClone(step);copy.id=uid();delete copy.pointNumber;if(copy.textFormats)delete copy.textFormats.pointNumber;copy.photos=copy.photos.map(photo=>({...photo,id:uid(),marks:photo.marks.map(mark=>({...mark,id:uid()}))}));return copy}

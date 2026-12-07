@@ -201,7 +201,7 @@ test('štyri stĺpce: dve polohy, zelené OK a červené NOK, anotácie všade',
  await (await inEditorSection(page, page.locator('.instruction-table'))).first().screenshot({path:'test-results/four-columns-detail.png'});await page.emulateMedia({media:'print'});await page.pdf({path:'test-results/four-columns.pdf',format:'A3',printBackground:true,preferCSSPageSize:true});
 });
 
-test('sedem bodov na každej A3 strane, polohy vedľa seba a dva spodné pásy',async({page})=>{
+test('sedem bodov na každej A3 strane, polohy diagonálne a dva spodné pásy',async({page})=>{
  await page.goto('/');
  const src=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=450;c.height=300;const g=c.getContext('2d')!;g.fillStyle='#dfeae4';g.fillRect(0,0,450,300);g.fillStyle='#3e6c58';g.fillRect(75,50,300,190);g.font='bold 25px Arial';g.fillStyle='white';g.fillText('KONTROLA DIELU',100,155);return c.toDataURL('image/png')});
  const p={version:1,id:'sedem-bodov',product:'DH110-750',companyName:'Ukážková firma',process:'Kontrolný štandard',revision:'01',author:'Sabína',date:'2026-11-07',documentNumber:'WI-015',updated:Date.now(),steps:Array.from({length:14},(_,i)=>({id:'krok-'+i,title:'Kontrolný bod '+(i+1),description:'Skontrolujte správnu polohu a označenie. Diel nesmie mať poškodenie ani nečitateľný štítok.',time:20, status:'',photos:['position','position','OK','NOK'].map((group,j)=>({id:'foto-'+i+'-'+j,name:'foto-'+j+'.png',src,purpose:group==='position'?'position':'comparison',status:group==='position'?'':group,marks:[]}))}))};
@@ -209,7 +209,7 @@ test('sedem bodov na každej A3 strane, polohy vedľa seba a dva spodné pásy',
  await (await inEditorSection(page, page.getByRole('button',{name:'Náhľad A3',exact:true}))).click();await expect((await inEditorSection(page, page.locator('.preview-area .document-pages')))).toHaveAttribute('data-ready','true');await expect((await inEditorSection(page, page.locator('.paper')))).toHaveCount(2);
  for(let i=0;i<2;i++){
  const paper=(await inEditorSection(page, page.locator('.paper'))).nth(i);expect(await paper.locator('.instruction-table > tbody > tr').count()).toBeGreaterThan(0);
- const first=paper.locator('.position-photos').first();const images=first.locator('.picture');await expect(images).toHaveCount(2);const a=(await images.nth(0).boundingBox())!,b=(await images.nth(1).boundingBox())!;expect(Math.abs(a.y-b.y)).toBeLessThan(3);expect(b.x).toBeGreaterThan(a.x+a.width-1);
+ const first=paper.locator('.position-photos').first();const images=first.locator('.picture');await expect(images).toHaveCount(2);const a=(await images.nth(0).boundingBox())!,b=(await images.nth(1).boundingBox())!;expect(b.y).toBeGreaterThan(a.y+a.height-1);expect(b.x).toBeGreaterThan(a.x+a.width-1);
  const table=(await paper.locator('.instruction-table').boundingBox())!,strip=(await paper.locator('.page-supplement').boundingBox())!,bounds=(await paper.boundingBox())!;expect(strip.y).toBeGreaterThanOrEqual(table.y+table.height-1);expect(strip.y+strip.height).toBeLessThanOrEqual(bounds.y+bounds.height);
  }
  const one=await (await inEditorSection(page, page.locator('.page-supplement'))).nth(0).textContent(),two=await (await inEditorSection(page, page.locator('.page-supplement'))).nth(1).textContent();expect(one).not.toBe(two);
