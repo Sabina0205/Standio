@@ -209,7 +209,7 @@ test('sedem bodov na každej A3 strane, polohy diagonálne a dva spodné pásy',
  await (await inEditorSection(page, page.getByRole('button',{name:'Náhľad A3',exact:true}))).click();await expect((await inEditorSection(page, page.locator('.preview-area .document-pages')))).toHaveAttribute('data-ready','true');await expect((await inEditorSection(page, page.locator('.paper')))).toHaveCount(2);
  for(let i=0;i<2;i++){
  const paper=(await inEditorSection(page, page.locator('.paper'))).nth(i);expect(await paper.locator('.instruction-table > tbody > tr').count()).toBeGreaterThan(0);
- const first=paper.locator('.position-photos').first();const images=first.locator('.picture');await expect(images).toHaveCount(2);const a=(await images.nth(0).boundingBox())!,b=(await images.nth(1).boundingBox())!;expect(b.y).toBeGreaterThan(a.y+a.height-1);expect(b.x).toBeGreaterThan(a.x+a.width-1);
+ const first=paper.locator('.position-photos').first();const images=first.locator('.picture');await expect(images).toHaveCount(2);const a=(await images.nth(0).boundingBox())!,b=(await images.nth(1).boundingBox())!;expect(b.y).toBeGreaterThan(a.y);expect(b.x).toBeGreaterThan(a.x+a.width-1);
  const table=(await paper.locator('.instruction-table').boundingBox())!,strip=(await paper.locator('.page-supplement').boundingBox())!,bounds=(await paper.boundingBox())!;expect(strip.y).toBeGreaterThanOrEqual(table.y+table.height-1);expect(strip.y+strip.height).toBeLessThanOrEqual(bounds.y+bounds.height);
  }
  const one=await (await inEditorSection(page, page.locator('.page-supplement'))).nth(0).textContent(),two=await (await inEditorSection(page, page.locator('.page-supplement'))).nth(1).textContent();expect(one).not.toBe(two);

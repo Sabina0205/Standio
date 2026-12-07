@@ -6,7 +6,22 @@ it('jedna fotografia využije dostupnú plochu a dve obsadia protiľahlé rohy',
  const [first,second]=positionLayout([2,.5],300,180);
  expect(first.left).toBe(0);expect(first.top).toBe(0);
  expect(second.left+second.width).toBeCloseTo(300);expect(second.top+second.height).toBeCloseTo(180);
- expect(first.left+first.width).toBeLessThan(second.left);expect(first.top+first.height).toBeLessThan(second.top);
+ expect(first.left+first.width).toBeLessThan(second.left);expect(second.top).toBeGreaterThan(first.top);
+});
+
+it('dve fotografie vo veľkej širokej bunke využijú priestor namiesto malých štvrtín',()=>{
+ const boxes=positionLayout([4/3,.8],522,230);
+ for(const box of boxes){expect(box.height).toBeGreaterThan(220);expect(Math.min(box.width-4,box.height-4)).toBeGreaterThan(175)}
+ expect(boxes[0].width).toBeGreaterThan(290);expect(boxes[1].width).toBeGreaterThan(175);
+ expect(boxes.reduce((sum,b)=>sum+b.width*b.height,0)/(522*230)).toBeGreaterThan(.9);
+});
+
+it('dve fotografie využijú aj vysokú bunku a zvyšné miesto dostane fotografia, ktorá ešte môže rásť',()=>{
+ const tall=positionLayout([.5,.5],200,500);
+ expect(tall[0].width).toBeGreaterThan(120);expect(tall[1].height).toBeGreaterThan(240);
+ const [wide,portrait]=positionLayout([2,.4],304,158);
+ expect(wide.width).toBeGreaterThan(230);expect(portrait.height).toBeGreaterThan(150);
+ expect(wide.left+wide.width+3).toBeCloseTo(portrait.left);
 });
 
 it('tri fotografie majú dve hore a tretiu dole uprostred cez dostupnú šírku',()=>{

@@ -30,6 +30,11 @@ for(const paperSize of ['A3','A4'])test('poloha 1 aÅ¾ 4 a zoskupenie OK/NOK v nÃ
    const row=document.locator(`tr[data-step-id="step-${count}"]`);expect((await row.boundingBox())!.height).toBeCloseTo(44*96/25.4,0);
    await expect.poll(async()=>await row.locator('.position-gallery-item').first().evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(4);
    await checkPositions(row.locator('.position-gallery'),count);
+   if(count===2){
+    const area=(await row.locator('.position-gallery').boundingBox())!,photos=await row.locator('.position-gallery .picture').evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect();return {width:b.width,height:b.height}}));
+    expect(photos[0].width).toBeGreaterThan(area.width*.6);expect(photos[1].height).toBeGreaterThan(area.height*.9);
+    expect(photos.reduce((sum,b)=>sum+b.width*b.height,0)).toBeGreaterThan(area.width*area.height*.55);
+   }
    expect(await row.locator('.comparison-gallery .photo-status').allTextContents()).toEqual(['OK','OK','NOK','NOK']);
    const photos=steps[count-1].photos;
    const ratios=await row.locator('.picture').evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect(),img=el.querySelector('img')!;return {ratio:(b.width-4)/(b.height-4),natural:img.naturalWidth/img.naturalHeight,name:img.alt}}));
