@@ -17,8 +17,24 @@ import {updateFormats,type TextFormat} from './rich-text';
 import {annotationTools} from './annotation-tools';
 
 import {exportBundle,importBundle,projectCsv,importCsv} from './bundle';
+// Keep browser margin boxes empty and reserve the document's own footer inside each sheet.
+function printPageStyles(size:Project['paperSize']){
+ return `@page{size:${size==='A4'?'A4':'A3'} portrait;margin:0;
+ @top-left{content:none}@top-center{content:none}@top-right{content:none}
+ @bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+ @media print{
+ .preview-area,.document-pages{margin:0!important;padding:0!important;overflow:visible!important}
+ .document-pages>.compact-paper{box-sizing:border-box;width:297mm;height:419mm;min-height:0;padding:10mm 10mm 18mm;margin:0;position:relative;break-inside:avoid;page-break-inside:avoid}
+ .document-pages>.compact-paper.paper-a4{width:210mm;height:296mm;padding:10mm 10mm 18mm}
+ .document-pages>.compact-paper footer.standard-footer{position:absolute;bottom:5mm;left:10mm;right:10mm;margin:0;padding:0;display:flex!important}
+ .document-pages>.free-paper{box-sizing:border-box;width:297mm;height:419mm!important;min-height:0!important;padding:10mm!important;margin:0;break-inside:avoid}
+ .document-pages>.free-paper.paper-a4{width:210mm;height:296mm!important;min-height:0!important}
+ .document-pages>.paper:last-child{break-after:auto;page-break-after:auto}
+ .automatic-pages[data-ready="true"][data-fits="true"]>.pagination-message{display:none!important}
+ }`;
+}
 type LayoutReport=(source:Project,ready:boolean,fits:boolean)=>void;
-function Document({p,onLayout,onAddPage}:{p:Project;onLayout?:LayoutReport;onAddPage?:()=>void}){const count=Math.max(p.maxPages||2,...(p.layoutBlocks||[]).filter(b=>!b.repeat).map(b=>b.page));useEffect(()=>{if(p.layoutMode==='free')onLayout?.(p,true,true)},[p,count]);if(p.layoutMode!=='free')return <TableDocument p={p} onLayout={onLayout} onAddPage={onAddPage}/>;return <div className="document-pages" data-ready="true" data-fits="true"><style>{'@page{size:'+(p.paperSize||'A3')+' portrait;margin:10mm 10mm 18mm;@bottom-left{content:none}@bottom-right{content:none}}'}</style>{Array.from({length:count},(_,i)=><article className={'paper free-paper paper-'+(p.paperSize||'A3').toLowerCase()} key={i}><FreePage p={p} page={i+1}/></article>)}</div>}
+function Document({p,onLayout,onAddPage}:{p:Project;onLayout?:LayoutReport;onAddPage?:()=>void}){const count=Math.max(p.maxPages||2,...(p.layoutBlocks||[]).filter(b=>!b.repeat).map(b=>b.page));useEffect(()=>{if(p.layoutMode==='free')onLayout?.(p,true,true)},[p,count]);if(p.layoutMode!=='free')return <TableDocument p={p} onLayout={onLayout} onAddPage={onAddPage}/>;return <div className="document-pages" data-ready="true" data-fits="true"><style>{printPageStyles(p.paperSize)}</style>{Array.from({length:count},(_,i)=><article className={'paper free-paper paper-'+(p.paperSize||'A3').toLowerCase()} key={i}><FreePage p={p} page={i+1}/></article>)}</div>}
 function TableDocument({p,onLayout}:{p:Project;onLayout?:LayoutReport;onAddPage?:()=>void}) {
  const pageCount=p.maxPages||2;
  const [layout,setLayout]=useState<{source:Project;ends:number[];density:number;fits:boolean}|null>(null);
@@ -57,7 +73,7 @@ function TableDocument({p,onLayout}:{p:Project;onLayout?:LayoutReport;onAddPage?
  </div>{!ready&&createPortal(<div className={'pagination-probe format-'+(p.paperSize||'A3').toLowerCase()} ref={probe} data-density="0" aria-hidden="true">{Array.from({length:Math.max(2,pageCount)},(_,page)=><DocumentPage key={page} p={p} steps={page===0?p.steps:[]} page={page} startIndex={0} measure/>)}</div>,document.body)}</>;
 }
 function DocumentPage({p,steps,page,startIndex,measure=false}:{p:Project;steps:Step[];page:number;startIndex:number;measure?:boolean}) {
- const printFooter='@page { size:'+(p.paperSize||'A3')+' portrait; margin:10mm 10mm 18mm; @bottom-left {content:none} @bottom-right {content:none} }';
+ const printFooter=printPageStyles(p.paperSize);
  const optionalCount=Number(!!p.material?.trim())+Number(!!p.mold?.trim());
  const cell=(key:keyof Project,sk:string,en:string,span:number)=> <th colSpan={span} className="standard-cell"><span>{sk}<br/>{en}</span><strong>{<RichText text={String(p[key]||'—')} formats={p.textFormats?.[key]}/>}</strong></th>;
  return <article className={'paper compact-paper paper-'+(p.paperSize||'A3').toLowerCase()} data-page={page+1}><style>{printFooter}</style><table className="instruction-table"><colgroup><col style={{width:'8%'}}/><col style={{width:'29%'}}/><col style={{width:'42%'}}/><col style={{width:'21%'}}/></colgroup><thead>
